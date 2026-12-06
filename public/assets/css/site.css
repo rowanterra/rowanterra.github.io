@@ -179,3 +179,20 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px
   .year, .category { font-size: 1.6rem; }
   .social svg { height: 38px; }
 }
+
+/* press */
+.post { display: grid; grid-template-columns: 125px 1fr; gap: 0 30px; border-top: 1px solid var(--line); padding: 1.5rem 0; }
+.post .cover { width: 125px; box-shadow: 0 2px 6px rgba(0, 0, 0, .2); }
+.post h2 { font-size: 1.3rem; margin: 0 0 .25rem; }
+.post .meta { color: var(--muted); margin: 0 0 .75rem; }
+.post .venue { font-style: italic; }
+.statement { margin: 1.25rem 0; padding: 0; font-style: italic; }
+.statement::before { content: ""; display: inline-block; width: 3rem; border-top: 3px solid var(--green); margin-bottom: .75rem; }
+.statement .attrib { font-style: normal; color: var(--muted); font-size: .9rem; }
+.post.wide { display: block; }
+.post.wide .prose { text-align: left; hyphens: manual; }
+.post.wide::after { content: ""; display: block; clear: both; }
+.post .page { position: relative; float: left; width: 46%; margin: .35rem 2rem 1rem 0; }
+.post .page > img { display: block; width: 100%; border: 1px solid var(--line); box-shadow: 0 2px 6px rgba(0, 0, 0, .15); }
+.post .page .cover { position: absolute; top: 3%; right: 3%; width: 15%; min-width: 0; box-shadow: 0 3px 10px rgba(0, 0, 0, .35); }
+@media (max-width: 575.98px) { .post .page { float: none; width: 100%; margin: 0 0 1.25rem; } .post .page .cover { width: 18%; } .post { grid-template-columns: 80px 1fr; gap: 0 16px; } .post .cover { width: 80px; } }

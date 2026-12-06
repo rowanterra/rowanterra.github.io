@@ -6,6 +6,7 @@ Input:  content/site.txt         site settings, one "key: value" per line
         content/publications.md  text above the publication list
         content/papers.bib       publications (BibTeX)
         content/press.bib        press items shown under "press" on the publications page (BibTeX)
+        content/press/*.md       press posts (front matter: date YYYY-MM-DD, title, outlet, optional cover, page, link)
         content/news/*.md        news items (front matter: date YYYY-MM-DD, optional "hidden: yes")
         content/tools/*.md       tool cards (front matter only)
         tools/icons.json         SVG paths for the contact icons
@@ -33,9 +34,10 @@ PAGE_DESC = {
     "tools": "Free lab tools and calculators by Rowan R. Terra: corrplotpy, a lab results parser, and a stock solutions calculator.",
     "cv": "Curriculum vitae of Rowan R. Terra, computational biogeochemist and data scientist.",
     "people": "Rowan R. Terra, with the students mentored and the principal investigators worked with.",
+    "press": "Press coverage and awards for Rowan R. Terra.",
     "news": "News from Rowan R. Terra: papers, talks, and positions.",
 }
-NAV = [("about", "/"), ("publications", "/publications/"), ("tools", "/tools/"), ("people", "/people/")]
+NAV = [("about", "/"), ("publications", "/publications/"), ("press", "/press/"), ("tools", "/tools/"), ("people", "/people/")]
 
 
 # ---------------------------------------------------------------- reading content
@@ -321,6 +323,31 @@ def news_items() -> list:
     return sorted(items, reverse=True)
 
 
+def press_posts() -> str:
+    """Short press posts, newest first. A cover image sits beside the text when given."""
+    posts = []
+    for f in sorted((CONTENT / "press").glob("*.md")):
+        meta, body = read_page(f)
+        posts.append((meta["date"], meta, body))
+    out = []
+    for d, meta, body in sorted(posts, key=lambda p: p[0], reverse=True):
+        day = datetime.date.fromisoformat(d).strftime("%b %d, %Y")
+        cover = ""
+        if meta.get("cover"):
+            cover = (f'<img class="cover" src="/assets/img/publication_preview/{html.escape(meta["cover"])}" '
+                     f'alt="{html.escape(meta.get("outlet", ""))} cover" loading="lazy">')
+        link = f'<p class="links"><a href="{html.escape(meta["link"])}">Read the issue</a></p>' if meta.get("link") else ""
+        head = (f'<h2>{html.escape(meta["title"])}</h2>'
+                f'<p class="meta">{day} | <span class="venue">{html.escape(meta.get("outlet", ""))}</span></p>')
+        if meta.get("page"):                    # full-width page image with the cover in its top-right corner
+            fig = (f'<figure class="page"><img src="/assets/img/publication_preview/{html.escape(meta["page"])}" '
+                   f'alt="{html.escape(meta.get("outlet", ""))}" loading="lazy">{cover}</figure>')
+            out.append(f'<article class="post wide">{head}{fig}<div class="prose">{markdown(body)}</div>{link}</article>')
+        else:
+            out.append(f'<article class="post">{cover}<div>{head}<div class="prose">{markdown(body)}</div>{link}</div></article>')
+    return "\n".join(out)
+
+
 def news_table() -> str:
     rows = "".join(
         f"<tr><th>{datetime.date.fromisoformat(d).strftime('%b %d, %Y')}</th><td>{t}</td></tr>\n"
@@ -395,6 +422,10 @@ def build(today: str) -> list:
     people = markdown(body).replace("<!-- cv-link -->", cv_link)
     write("people/index.html", frame(site, "people", f'<h1>people</h1>\n<div class="prose">{people}</div>', "/people/", today))
     pages.append("/people/")
+
+    # Press
+    if (CONTENT / "press").is_dir():
+        write("press/index.html", frame(site, "press", f"<h1>press</h1>\n{press_posts()}", "/press/", today)); pages.append("/press/")
 
     # News
     write("news/index.html", frame(site, "news", f"<h1>news</h1>\n{news_table()}", "/news/", today)); pages.append("/news/")
