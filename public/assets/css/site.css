@@ -192,7 +192,7 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px
 .post.wide { display: block; }
 .post.wide .prose { hyphens: none; }
 .post .split { display: grid; grid-template-columns: 38% 1fr; gap: 0 3.5rem; align-items: start; }
-.post .split > .prose { margin-top: 2.25rem; }
+.post .split > .prose { margin-top: 1.15rem; }
 .post .page { position: relative; margin: 1.5rem 0 0; }
 .post .page > img { display: block; width: 100%; border: 1px solid var(--line); box-shadow: 0 2px 6px rgba(0, 0, 0, .15); }
 .post .page .cover { position: absolute; top: -1.25rem; right: -1.75rem; width: 38%; min-width: 0; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
