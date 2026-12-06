@@ -5,6 +5,7 @@ Input:  content/site.txt         site settings, one "key: value" per line
         content/people.md        people page (Markdown with HTML blocks)
         content/publications.md  text above the publication list
         content/papers.bib       publications (BibTeX)
+        content/press.bib        press items shown under "press" on the publications page (BibTeX)
         content/news/*.md        news items (front matter: date YYYY-MM-DD, optional "hidden: yes")
         content/tools/*.md       tool cards (front matter only)
         tools/icons.json         SVG paths for the contact icons
@@ -184,6 +185,27 @@ def publications_html(entries: list) -> str:
     return "\n".join(out)
 
 
+def press_html(entries: list) -> str:
+    """Press items under one heading, file order. Same layout as a publication, no BibTeX."""
+    if not entries:
+        return ""
+    out = ['<h2 class="year">press</h2>']
+    for e in entries:
+        cover = ""
+        if e.get("preview"):
+            cover = f'<img class="cover" src="/assets/img/publication_preview/{e["preview"]}" alt="{html.escape(e.get("journal", ""))} cover" loading="lazy">'
+        abbr = f'<span class="abbr">{html.escape(e["abbr"])}</span>' if e.get("abbr") else ""
+        venue = ", ".join(x for x in (e.get("journal", ""), e.get("publisher", "")) if x)
+        when = ", ".join(x for x in (e.get("issue", ""), f'p. {e["pages"]}' if e.get("pages") else "") if x)
+        links = f'<a href="{html.escape(e["html"])}">PDF</a>' if e.get("html") else ""
+        out.append(
+            f'<div class="pub"><div>{abbr}{cover}</div><div>'
+            f'<div class="title">{html.escape(e.get("title", ""))}</div>'
+            f'<div><span class="venue">{html.escape(venue)}</span>, {html.escape(when)}</div>'
+            + (f'<div class="links">{links}</div>' if links else "") + '</div></div>')
+    return "\n".join(out)
+
+
 # ---------------------------------------------------------------- page frame
 JS_MENU = ("<script>document.querySelector('.menu-btn').onclick=function(){var n=document.querySelector('.nav');"
            "var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)};</script>")
@@ -340,6 +362,9 @@ def build(today: str) -> list:
     pub = (f'<h1>publications</h1>\n<div class="prose">{markdown(body)}</div>\n'
            f'<input class="filter" type="search" placeholder="Type to filter" aria-label="Filter publications">\n'
            f'{publications_html(entries)}')
+    press_file = CONTENT / "press.bib"
+    if press_file.exists():
+        pub += "\n" + press_html(parse_bib(press_file.read_text(encoding="utf-8")))
     write("publications/index.html", frame(site, "publications", pub, "/publications/", today, JS_PUBS)); pages.append("/publications/")
 
     # Tools
