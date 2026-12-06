@@ -1,5 +1,7 @@
 ---
-date: 2026-11-27
+date: 2027-01-01
+upcoming: yes
+when: 2027
 ---
 
-Planning a move into industry in 2027. Client engagements through [Terra Cognita LLC](https://terracognita.earth) will continue alongside the new role. More details will be posted in the coming weeks.
+Moving into industry in 2027. I am excited to broaden my offerings through [Terra Cognita LLC](https://terracognita.earth), which opens to new clients in early 2027. More details will be posted in the coming weeks.
