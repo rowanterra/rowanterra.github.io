@@ -211,9 +211,9 @@ def press_html(entries: list) -> str:
 # ---------------------------------------------------------------- page frame
 JS_MENU = ("<script>document.querySelector('.menu-btn').onclick=function(){var n=document.querySelector('.nav');"
            "var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)};</script>")
-JS_PRESS = ("<script>document.querySelectorAll('.play').forEach(function(b){b.onclick=function(){var f=document.createElement('iframe');"
-            "f.src=b.dataset.embed;f.title='Video';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;"
-            "f.className='player';b.replaceWith(f)}});</script>")
+JS_PRESS = ("<script>document.querySelectorAll('.play').forEach(function(b){b.onclick=function(){var w=document.createElement('div'),"
+            "f=document.createElement('iframe');w.className='player';f.src=b.dataset.embed;f.title='Video';"
+            "f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;w.appendChild(f);b.replaceWith(w)}});</script>")
 JS_PUBS = ("<script>(function(){var f=document.querySelector('.filter');document.querySelectorAll('.bib-btn').forEach(function(b){"
            "b.onclick=function(){var p=b.closest('.pub').querySelector('pre');p.hidden=!p.hidden}});"
            "f.oninput=function(){var q=f.value.toLowerCase();document.querySelectorAll('.year').forEach(function(h){var n=h.nextElementSibling,any=false;"
