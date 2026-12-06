@@ -7,7 +7,7 @@ Input:  content/site.txt         site settings, one "key: value" per line
         content/papers.bib       publications (BibTeX)
         content/press.bib        press items shown under "press" on the publications page (BibTeX)
         content/press/*.md       press posts (front matter: date YYYY-MM-DD, title, outlet, optional subtitle, cover, page, caption, link, embed, poster)
-        content/news/*.md        news items (front matter: date YYYY-MM-DD, optional "hidden: yes")
+        content/news/*.md        news items (front matter: date YYYY-MM-DD, optional "hidden: yes", "upcoming: yes", "when: <label>")
         content/tools/*.md       tool cards (front matter only)
         tools/icons.json         SVG paths for the contact icons
 Output: public/*.html, public/<page>/index.html, sitemap.xml, robots.txt, .nojekyll.
@@ -322,7 +322,8 @@ def news_items() -> list:
         meta, body = read_page(f)
         if meta.get("hidden", "").lower() in ("yes", "true"):
             continue
-        items.append((meta["date"], f.name, inline(body.strip())))
+        upcoming = meta.get("upcoming", "").lower() in ("yes", "true")
+        items.append((meta["date"], f.name, inline(body.strip()), upcoming, meta.get("when", "")))
     return sorted(items, reverse=True)
 
 
@@ -362,13 +363,16 @@ def press_posts() -> str:
 
 
 def news_table(today: str) -> str:
-    """News as two tables: upcoming (dated after the build day) and recent. The upcoming table is left out when empty."""
+    """News as two tables: upcoming and recent. An item is upcoming when its date is after the build day
+    or its front matter has "upcoming: yes". An optional "when" value replaces the date label.
+    The upcoming table is left out when empty."""
+    def label(i):
+        return html.escape(i[4]) if i[4] else datetime.date.fromisoformat(i[0]).strftime('%b %d, %Y')
     def rows(items):
-        return "".join(f"<tr><th>{datetime.date.fromisoformat(d).strftime('%b %d, %Y')}</th><td>{t}</td></tr>\n"
-                       for d, _, t in items)
+        return "".join(f"<tr><th>{label(i)}</th><td>{i[2]}</td></tr>\n" for i in items)
     items = news_items()
-    upcoming = sorted(i for i in items if i[0] > today)
-    recent = [i for i in items if i[0] <= today]
+    upcoming = sorted(i for i in items if i[3] or i[0] > today)
+    recent = [i for i in items if not (i[3] or i[0] > today)]
     out = ""
     if upcoming:
         out += f'<h3 class="news-head">upcoming</h3>\n<table class="news">\n{rows(upcoming)}</table>\n'

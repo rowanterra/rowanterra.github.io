@@ -30,7 +30,7 @@ A file edited on github.com (phone or browser) is enough: the workflow runs the 
 
 Common changes:
 
-- **News item:** add `content/news/announcement_N.md` with `date: YYYY-MM-DD` in the front matter. `hidden: yes` keeps an item in the record without showing it.
+- **News item:** add `content/news/announcement_N.md` with `date: YYYY-MM-DD` in the front matter. `hidden: yes` keeps an item in the record without showing it. `upcoming: yes` lists an item under upcoming, and `when:` sets its date label (for example `when: 2027`).
 - **Publication:** add a BibTeX entry to `content/papers.bib`. Site fields: `abbr` (venue tag), `preview` (cover image file in `public/assets/img/publication_preview/`), `html` (link).
 - **Tool card:** add `content/tools/<name>.md` with `title`, `description`, `category` (`software` or `utilities`), `order`, `page`, `thumb`, and optional `github`. The tool page goes in `public/assets/html/`, the square thumbnail (about 770 px) in `public/assets/img/`.
 - **CV:** replace the PDF in `public/assets/pdf/` (name `terra_cv_YYYY-MM-DD_web.pdf`) and the page images in `public/assets/img/cv/` (`terra_cv_YYYY-MM-DD_pN.png`, 1275 x 1650 px). The build links the newest PDF and every page image.
