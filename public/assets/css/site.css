@@ -192,7 +192,8 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px
 .post.wide { display: block; }
 .post.wide .prose { text-align: left; hyphens: manual; }
 .post.wide::after { content: ""; display: block; clear: both; }
-.post .page { position: relative; float: left; width: 46%; margin: .35rem 2rem 1rem 0; }
+.post .page { position: relative; float: left; width: 46%; margin: 1.75rem 3.5rem 1rem 0; }
 .post .page > img { display: block; width: 100%; border: 1px solid var(--line); box-shadow: 0 2px 6px rgba(0, 0, 0, .15); }
-.post .page .cover { position: absolute; top: 3%; right: 3%; width: 15%; min-width: 0; box-shadow: 0 3px 10px rgba(0, 0, 0, .35); }
-@media (max-width: 575.98px) { .post .page { float: none; width: 100%; margin: 0 0 1.25rem; } .post .page .cover { width: 18%; } .post { grid-template-columns: 80px 1fr; gap: 0 16px; } .post .cover { width: 80px; } }
+.post .page .cover { position: absolute; top: -1.25rem; right: -1.75rem; width: 38%; min-width: 0; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+.post .page figcaption { margin-top: .6rem; font-size: .9rem; color: var(--muted); line-height: 1.45; }
+@media (max-width: 575.98px) { .post .page { float: none; width: 88%; margin: 1.5rem 0 1.25rem; } .post .page .cover { width: 36%; right: -10%; } .post { grid-template-columns: 80px 1fr; gap: 0 16px; } .post .cover { width: 80px; } }

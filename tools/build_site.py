@@ -6,7 +6,7 @@ Input:  content/site.txt         site settings, one "key: value" per line
         content/publications.md  text above the publication list
         content/papers.bib       publications (BibTeX)
         content/press.bib        press items shown under "press" on the publications page (BibTeX)
-        content/press/*.md       press posts (front matter: date YYYY-MM-DD, title, outlet, optional cover, page, link)
+        content/press/*.md       press posts (front matter: date YYYY-MM-DD, title, outlet, optional cover, page, caption, link)
         content/news/*.md        news items (front matter: date YYYY-MM-DD, optional "hidden: yes")
         content/tools/*.md       tool cards (front matter only)
         tools/icons.json         SVG paths for the contact icons
@@ -339,9 +339,10 @@ def press_posts() -> str:
         link = f'<p class="links"><a href="{html.escape(meta["link"])}">Read the issue</a></p>' if meta.get("link") else ""
         head = (f'<h2>{html.escape(meta["title"])}</h2>'
                 f'<p class="meta">{day} | <span class="venue">{html.escape(meta.get("outlet", ""))}</span></p>')
-        if meta.get("page"):                    # full-width page image with the cover in its top-right corner
+        if meta.get("page"):                    # page image floated left, cover over its top-right corner
+            cap = f'<figcaption>{inline(meta["caption"])}</figcaption>' if meta.get("caption") else ""
             fig = (f'<figure class="page"><img src="/assets/img/publication_preview/{html.escape(meta["page"])}" '
-                   f'alt="{html.escape(meta.get("outlet", ""))}" loading="lazy">{cover}</figure>')
+                   f'alt="{html.escape(meta.get("outlet", ""))}" loading="lazy">{cover}{cap}</figure>')
             out.append(f'<article class="post wide">{head}{fig}<div class="prose">{markdown(body)}</div>{link}</article>')
         else:
             out.append(f'<article class="post">{cover}<div>{head}<div class="prose">{markdown(body)}</div>{link}</div></article>')
