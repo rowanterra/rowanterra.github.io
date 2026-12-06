@@ -6,7 +6,7 @@ Input:  content/site.txt         site settings, one "key: value" per line
         content/publications.md  text above the publication list
         content/papers.bib       publications (BibTeX)
         content/press.bib        press items shown under "press" on the publications page (BibTeX)
-        content/press/*.md       press posts (front matter: date YYYY-MM-DD, title, outlet, optional subtitle, cover, page, caption, link)
+        content/press/*.md       press posts (front matter: date YYYY-MM-DD, title, outlet, optional subtitle, cover, page, caption, link, embed, poster)
         content/news/*.md        news items (front matter: date YYYY-MM-DD, optional "hidden: yes")
         content/tools/*.md       tool cards (front matter only)
         tools/icons.json         SVG paths for the contact icons
@@ -211,6 +211,9 @@ def press_html(entries: list) -> str:
 # ---------------------------------------------------------------- page frame
 JS_MENU = ("<script>document.querySelector('.menu-btn').onclick=function(){var n=document.querySelector('.nav');"
            "var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)};</script>")
+JS_PRESS = ("<script>document.querySelectorAll('.play').forEach(function(b){b.onclick=function(){var f=document.createElement('iframe');"
+            "f.src=b.dataset.embed;f.title='Video';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;"
+            "f.className='player';b.replaceWith(f)}});</script>")
 JS_PUBS = ("<script>(function(){var f=document.querySelector('.filter');document.querySelectorAll('.bib-btn').forEach(function(b){"
            "b.onclick=function(){var p=b.closest('.pub').querySelector('pre');p.hidden=!p.hidden}});"
            "f.oninput=function(){var q=f.value.toLowerCase();document.querySelectorAll('.year').forEach(function(h){var n=h.nextElementSibling,any=false;"
@@ -343,8 +346,13 @@ def press_posts() -> str:
         link = ""
         head = (f'<h2>{html.escape(meta["title"])}</h2>'
                 f'<p class="meta">{lead} | {outlet}</p>')
-        if meta.get("page"):                    # page image floated left, cover over its top-right corner
-            cap = f'<figcaption>{inline(meta["caption"])}</figcaption>' if meta.get("caption") else ""
+        cap = f'<figcaption>{inline(meta["caption"])}</figcaption>' if meta.get("caption") else ""
+        if meta.get("embed"):                   # video: local poster, the player loads only after a click
+            fig = (f'<figure class="page video"><button type="button" class="play" data-embed="{html.escape(meta["embed"])}" '
+                   f'aria-label="Play video"><img src="/assets/img/publication_preview/{html.escape(meta["poster"])}" '
+                   f'alt="{html.escape(meta["title"])} video" loading="lazy"><span class="play-icon"></span></button>{cap}</figure>')
+            out.append(f'<article class="post wide">{head}<div class="split">{fig}<div class="prose">{markdown(body)}</div></div></article>')
+        elif meta.get("page"):                  # page image, cover over its top-right corner
             fig = (f'<figure class="page"><img src="/assets/img/publication_preview/{html.escape(meta["page"])}" '
                    f'alt="{html.escape(meta.get("outlet", ""))}" loading="lazy">{cover}{cap}</figure>')
             out.append(f'<article class="post wide">{head}<div class="split">{fig}<div class="prose">{markdown(body)}</div></div>{link}</article>')
@@ -430,7 +438,7 @@ def build(today: str) -> list:
 
     # Press
     if (CONTENT / "press").is_dir():
-        write("press/index.html", frame(site, "press", f"<h1>press</h1>\n{press_posts()}", "/press/", today)); pages.append("/press/")
+        write("press/index.html", frame(site, "press", f"<h1>press</h1>\n{press_posts()}", "/press/", today, JS_PRESS)); pages.append("/press/")
 
     # News
     write("news/index.html", frame(site, "news", f"<h1>news</h1>\n{news_table()}", "/news/", today)); pages.append("/news/")
