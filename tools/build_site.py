@@ -5,6 +5,8 @@ Input:  content/site.txt         site settings, one "key: value" per line
         content/people.md        people page (Markdown with HTML blocks)
         content/publications.md  text above the publication list
         content/papers.bib       publications (BibTeX)
+        content/press.bib        press items shown under "press" on the publications page (BibTeX)
+        content/press/*.md       press posts (front matter: date YYYY-MM-DD, title, outlet, optional subtitle, cover, page, caption, link)
         content/news/*.md        news items (front matter: date YYYY-MM-DD, optional "hidden: yes")
         content/tools/*.md       tool cards (front matter only)
         tools/icons.json         SVG paths for the contact icons
@@ -32,9 +34,10 @@ PAGE_DESC = {
     "tools": "Free lab tools and calculators by Rowan R. Terra: corrplotpy, a lab results parser, and a stock solutions calculator.",
     "cv": "Curriculum vitae of Rowan R. Terra, computational biogeochemist and data scientist.",
     "people": "Rowan R. Terra, with the students mentored and the principal investigators worked with.",
+    "press": "Press coverage and awards for Rowan R. Terra.",
     "news": "News from Rowan R. Terra: papers, talks, and positions.",
 }
-NAV = [("about", "/"), ("publications", "/publications/"), ("tools", "/tools/"), ("people", "/people/")]
+NAV = [("about", "/"), ("publications", "/publications/"), ("press", "/press/"), ("tools", "/tools/"), ("people", "/people/")]
 
 
 # ---------------------------------------------------------------- reading content
@@ -184,6 +187,27 @@ def publications_html(entries: list) -> str:
     return "\n".join(out)
 
 
+def press_html(entries: list) -> str:
+    """Press items under one heading, file order. Same layout as a publication, no BibTeX."""
+    if not entries:
+        return ""
+    out = ['<h2 class="year">press</h2>']
+    for e in entries:
+        cover = ""
+        if e.get("preview"):
+            cover = f'<img class="cover" src="/assets/img/publication_preview/{e["preview"]}" alt="{html.escape(e.get("journal", ""))} cover" loading="lazy">'
+        abbr = f'<span class="abbr">{html.escape(e["abbr"])}</span>' if e.get("abbr") else ""
+        venue = ", ".join(x for x in (e.get("journal", ""), e.get("publisher", "")) if x)
+        when = ", ".join(x for x in (e.get("issue", ""), f'p. {e["pages"]}' if e.get("pages") else "") if x)
+        links = f'<a href="{html.escape(e["html"])}">PDF</a>' if e.get("html") else ""
+        out.append(
+            f'<div class="pub"><div>{abbr}{cover}</div><div>'
+            f'<div class="title">{html.escape(e.get("title", ""))}</div>'
+            f'<div><span class="venue">{html.escape(venue)}</span>, {html.escape(when)}</div>'
+            + (f'<div class="links">{links}</div>' if links else "") + '</div></div>')
+    return "\n".join(out)
+
+
 # ---------------------------------------------------------------- page frame
 JS_MENU = ("<script>document.querySelector('.menu-btn').onclick=function(){var n=document.querySelector('.nav');"
            "var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)};</script>")
@@ -299,6 +323,36 @@ def news_items() -> list:
     return sorted(items, reverse=True)
 
 
+def press_posts() -> str:
+    """Short press posts, newest first. A cover image sits beside the text when given."""
+    posts = []
+    for f in sorted((CONTENT / "press").glob("*.md")):
+        meta, body = read_page(f)
+        posts.append((meta["date"], meta, body))
+    out = []
+    for d, meta, body in sorted(posts, key=lambda p: p[0], reverse=True):
+        day = datetime.date.fromisoformat(d).strftime("%b %d, %Y")
+        cover = ""
+        if meta.get("cover"):
+            cover = (f'<img class="cover" src="/assets/img/publication_preview/{html.escape(meta["cover"])}" '
+                     f'alt="{html.escape(meta.get("outlet", ""))} cover" loading="lazy">')
+        outlet = f'<span class="venue">{html.escape(meta.get("outlet", ""))}</span>'
+        if meta.get("link"):
+            outlet = f'<a href="{html.escape(meta["link"])}">{outlet}</a>'
+        lead = html.escape(meta["subtitle"]) if meta.get("subtitle") else day
+        link = ""
+        head = (f'<h2>{html.escape(meta["title"])}</h2>'
+                f'<p class="meta">{lead} | {outlet}</p>')
+        if meta.get("page"):                    # page image floated left, cover over its top-right corner
+            cap = f'<figcaption>{inline(meta["caption"])}</figcaption>' if meta.get("caption") else ""
+            fig = (f'<figure class="page"><img src="/assets/img/publication_preview/{html.escape(meta["page"])}" '
+                   f'alt="{html.escape(meta.get("outlet", ""))}" loading="lazy">{cover}{cap}</figure>')
+            out.append(f'<article class="post wide">{head}<div class="split">{fig}<div class="prose">{markdown(body)}</div></div>{link}</article>')
+        else:
+            out.append(f'<article class="post">{cover}<div>{head}<div class="prose">{markdown(body)}</div>{link}</div></article>')
+    return "\n".join(out)
+
+
 def news_table() -> str:
     rows = "".join(
         f"<tr><th>{datetime.date.fromisoformat(d).strftime('%b %d, %Y')}</th><td>{t}</td></tr>\n"
@@ -340,6 +394,9 @@ def build(today: str) -> list:
     pub = (f'<h1>publications</h1>\n<div class="prose">{markdown(body)}</div>\n'
            f'<input class="filter" type="search" placeholder="Type to filter" aria-label="Filter publications">\n'
            f'{publications_html(entries)}')
+    press_file = CONTENT / "press.bib"
+    if press_file.exists():
+        pub += "\n" + press_html(parse_bib(press_file.read_text(encoding="utf-8")))
     write("publications/index.html", frame(site, "publications", pub, "/publications/", today, JS_PUBS)); pages.append("/publications/")
 
     # Tools
@@ -370,6 +427,10 @@ def build(today: str) -> list:
     people = markdown(body).replace("<!-- cv-link -->", cv_link)
     write("people/index.html", frame(site, "people", f'<h1>people</h1>\n<div class="prose">{people}</div>', "/people/", today))
     pages.append("/people/")
+
+    # Press
+    if (CONTENT / "press").is_dir():
+        write("press/index.html", frame(site, "press", f"<h1>press</h1>\n{press_posts()}", "/press/", today)); pages.append("/press/")
 
     # News
     write("news/index.html", frame(site, "news", f"<h1>news</h1>\n{news_table()}", "/news/", today)); pages.append("/news/")

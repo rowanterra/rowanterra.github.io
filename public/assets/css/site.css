@@ -152,7 +152,7 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px
 
 /* Justified paragraphs on screens 576px and wider */
 @media (min-width: 576px) {
-  main .prose p { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+  main .prose p { text-align: justify; hyphens: none; -webkit-hyphens: none; }
 }
 
 /* Phones */
@@ -179,3 +179,22 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px
   .year, .category { font-size: 1.6rem; }
   .social svg { height: 38px; }
 }
+
+/* press */
+.post { display: grid; grid-template-columns: 125px 1fr; gap: 0 30px; border-top: 1px solid var(--line); padding: 1.5rem 0; }
+.post .cover { width: 125px; box-shadow: 0 2px 6px rgba(0, 0, 0, .2); }
+.post h2 { font-size: 1.3rem; margin: 0 0 .25rem; }
+.post .meta { color: var(--muted); margin: 0 0 .75rem; }
+.post .venue { font-style: italic; }
+.statement { margin: 0; padding: 0; font-style: italic; }
+.statement .attrib { margin-bottom: 0; }
+.statement .attrib { font-style: normal; color: var(--muted); font-size: .9rem; }
+.post.wide { display: block; }
+.post.wide .prose { hyphens: none; }
+.post .split { display: grid; grid-template-columns: 38% 1fr; gap: 0 3.5rem; align-items: start; }
+.post .split > .prose { margin-top: 2.25rem; }
+.post .page { position: relative; margin: 1.5rem 0 0; }
+.post .page > img { display: block; width: 100%; border: 1px solid var(--line); box-shadow: 0 2px 6px rgba(0, 0, 0, .15); }
+.post .page .cover { border: 0; position: absolute; top: -1.25rem; right: -1.75rem; width: 38%; min-width: 0; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+.post .page figcaption { text-align: justify; hyphens: none; margin: .6rem 0 0; font-size: .9rem; color: var(--muted); line-height: 1.45; }
+@media (max-width: 575.98px) { .post .split { display: block; } .post .page { width: 88%; margin: 1.5rem 0 1.25rem; } .post .page .cover { width: 36%; right: -10%; } .post { grid-template-columns: 80px 1fr; gap: 0 16px; } .post .cover { width: 80px; } }
