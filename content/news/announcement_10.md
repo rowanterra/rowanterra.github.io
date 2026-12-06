@@ -4,4 +4,4 @@ upcoming: yes
 when: 2027
 ---
 
-Starting a new industry role in 2027. Separately, my consulting LLC, [Terra Cognita](https://terracognita.earth), opens to new clients in early 2027, and I am excited to broaden my offerings there. More details will be posted in the coming weeks.
+I am excited to start a new industry role in 2027. My new employer supports me continuing my consulting LLC, [Terra Cognita](https://terracognita.earth), alongside the role, and I will begin taking on clients once my ORISE fellowship ends in early 2027. More details will be posted in the coming weeks.
