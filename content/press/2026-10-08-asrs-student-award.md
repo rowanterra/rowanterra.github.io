@@ -6,7 +6,7 @@ outlet: Reclamation Matters, Fall 2026, p. 28
 link: https://www.asrs.us/reclamation-matters/
 cover: ReclamationMatters_Fall2026.jpg
 page: ReclamationMatters_Fall2026_p28.jpg
-caption: The American Society of Reclamation Sciences named Rowan R. Terra the Ph.D. winner of its 2026 Student Awards. The Fall 2026 issue of *Reclamation Matters* shares the profiles of the award winners on page 28.
+caption: Page 28 of the Fall 2026 issue of *Reclamation Matters*, a journal by the American Society of Reclamation Sciences.
 ---
 
 <blockquote class="statement">
