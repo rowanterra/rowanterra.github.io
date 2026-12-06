@@ -347,7 +347,7 @@ def press_posts() -> str:
             cap = f'<figcaption>{inline(meta["caption"])}</figcaption>' if meta.get("caption") else ""
             fig = (f'<figure class="page"><img src="/assets/img/publication_preview/{html.escape(meta["page"])}" '
                    f'alt="{html.escape(meta.get("outlet", ""))}" loading="lazy">{cover}{cap}</figure>')
-            out.append(f'<article class="post wide">{head}{fig}<div class="prose">{markdown(body)}</div>{link}</article>')
+            out.append(f'<article class="post wide">{head}<div class="split">{fig}<div class="prose">{markdown(body)}</div></div>{link}</article>')
         else:
             out.append(f'<article class="post">{cover}<div>{head}<div class="prose">{markdown(body)}</div>{link}</div></article>')
     return "\n".join(out)
