@@ -195,6 +195,6 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px
 .post .split > .prose { margin-top: 2.25rem; }
 .post .page { position: relative; margin: 1.5rem 0 0; }
 .post .page > img { display: block; width: 100%; border: 1px solid var(--line); box-shadow: 0 2px 6px rgba(0, 0, 0, .15); }
-.post .page .cover { position: absolute; top: -1.25rem; right: -1.75rem; width: 38%; min-width: 0; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+.post .page .cover { border: 0; position: absolute; top: -1.25rem; right: -1.75rem; width: 38%; min-width: 0; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
 .post .page figcaption { text-align: justify; hyphens: none; margin: .6rem 0 0; font-size: .9rem; color: var(--muted); line-height: 1.45; }
 @media (max-width: 575.98px) { .post .split { display: block; } .post .page { width: 88%; margin: 1.5rem 0 1.25rem; } .post .page .cover { width: 36%; right: -10%; } .post { grid-template-columns: 80px 1fr; gap: 0 16px; } .post .cover { width: 80px; } }
