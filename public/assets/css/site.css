@@ -93,6 +93,7 @@ thead th { border-bottom: 1px solid var(--ink); }
 .news { width: 100%; }
 .news th { width: 20%; white-space: nowrap; padding: 8px 12px 8px 0; }
 .news td { padding: 8px 0; }
+.news-head { font-size: 1rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 1em 0 .25em; }
 
 /* People page */
 .bio { display: flex; align-items: flex-start; gap: 2rem; }

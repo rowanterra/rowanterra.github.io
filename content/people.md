@@ -56,5 +56,5 @@ Rowan’s commitment to multidisciplinary research has led to collaborations acr
 |------|------|-------------------|-------------|
 | **N. Trun, Ph.D.** | Doctoral Co-Advisor | Microbiology | Duquesne University |
 | **D. Gulliver, Ph.D.** | Doctoral Co-Advisor | Geomicrobiology | National Energy Technology Laboratory |
-| **C. Lopano, Ph.D.** | Research Mentor | Geochemistry and Minerology | National Energy Technology Laboratory |
+| **C. Lopano, Ph.D.** | Research Mentor | Geochemistry and Mineralogy | National Energy Technology Laboratory |
 | **K. Kokka, Ed.D.** | MAT Advisor | STEM Education | University of Pittsburgh |
