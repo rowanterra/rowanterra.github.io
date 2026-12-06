@@ -6,7 +6,7 @@ Input:  content/site.txt         site settings, one "key: value" per line
         content/publications.md  text above the publication list
         content/papers.bib       publications (BibTeX)
         content/press.bib        press items shown under "press" on the publications page (BibTeX)
-        content/press/*.md       press posts (front matter: date YYYY-MM-DD, title, outlet, optional cover, page, caption, link)
+        content/press/*.md       press posts (front matter: date YYYY-MM-DD, title, outlet, optional subtitle, cover, page, caption, link)
         content/news/*.md        news items (front matter: date YYYY-MM-DD, optional "hidden: yes")
         content/tools/*.md       tool cards (front matter only)
         tools/icons.json         SVG paths for the contact icons
@@ -336,9 +336,13 @@ def press_posts() -> str:
         if meta.get("cover"):
             cover = (f'<img class="cover" src="/assets/img/publication_preview/{html.escape(meta["cover"])}" '
                      f'alt="{html.escape(meta.get("outlet", ""))} cover" loading="lazy">')
-        link = f'<p class="links"><a href="{html.escape(meta["link"])}">Read the issue</a></p>' if meta.get("link") else ""
+        outlet = f'<span class="venue">{html.escape(meta.get("outlet", ""))}</span>'
+        if meta.get("link"):
+            outlet = f'<a href="{html.escape(meta["link"])}">{outlet}</a>'
+        lead = html.escape(meta["subtitle"]) if meta.get("subtitle") else day
+        link = ""
         head = (f'<h2>{html.escape(meta["title"])}</h2>'
-                f'<p class="meta">{day} | <span class="venue">{html.escape(meta.get("outlet", ""))}</span></p>')
+                f'<p class="meta">{lead} | {outlet}</p>')
         if meta.get("page"):                    # page image floated left, cover over its top-right corner
             cap = f'<figcaption>{inline(meta["caption"])}</figcaption>' if meta.get("caption") else ""
             fig = (f'<figure class="page"><img src="/assets/img/publication_preview/{html.escape(meta["page"])}" '
