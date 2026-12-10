@@ -5,7 +5,7 @@ Input:  content/site.txt         site settings, one "key: value" per line
         content/people.md        people page (Markdown with HTML blocks)
         content/publications.md  text above the publication list
         content/papers.bib       publications (BibTeX)
-        content/press.bib        press items shown under "press" on the publications page (BibTeX)
+        content/talks.txt        talks and posters, one "YYYY-MM | kind | title | event | place" per line
         content/press/*.md       press posts (front matter: date YYYY-MM-DD, title, outlet, optional subtitle, cover, page, caption, link, embed, poster)
         content/news/*.md        news items (front matter: date YYYY-MM-DD, optional "hidden: yes", "upcoming: yes", "when: <label>")
         content/tools/*.md       tool cards (front matter only)
@@ -35,9 +35,10 @@ PAGE_DESC = {
     "cv": "Curriculum vitae of Rowan R. Terra, computational biogeochemist and data scientist.",
     "people": "Rowan R. Terra, with the students mentored and the principal investigators worked with.",
     "press": "Press coverage and awards for Rowan R. Terra.",
+    "talks": "Conference talks, invited talks, and posters by Rowan R. Terra on critical minerals, mine drainage, geochemical modeling, and machine learning.",
     "news": "News from Rowan R. Terra: papers, talks, and positions.",
 }
-NAV = [("about", "/"), ("publications", "/publications/"), ("press", "/press/"), ("tools", "/tools/"), ("people", "/people/")]
+NAV = [("about", "/"), ("publications", "/publications/"), ("talks", "/talks/"), ("press", "/press/"), ("tools", "/tools/"), ("people", "/people/")]
 
 
 # ---------------------------------------------------------------- reading content
@@ -154,7 +155,7 @@ def authors(field: str) -> str:
     return ", ".join(names[:-1]) + ", and " + names[-1]
 
 
-BIB_SHOW = ["title", "author", "journal", "booktitle", "volume", "number", "pages", "year", "publisher", "doi"]
+BIB_SHOW = ["title", "author", "journal", "booktitle", "school", "volume", "number", "pages", "year", "publisher", "doi"]
 
 
 def bibtex(e: dict) -> str:
@@ -174,8 +175,10 @@ def publications_html(entries: list) -> str:
             if e.get("preview"):
                 cover = f'<img class="cover" src="/assets/img/publication_preview/{e["preview"]}" alt="{html.escape(e.get("journal", ""))} cover" loading="lazy">'
             abbr = f'<span class="abbr">{html.escape(e["abbr"])}</span>' if e.get("abbr") else ""
-            venue = e.get("journal") or e.get("booktitle", "")
-            links = f'<button type="button" class="bib-btn">Bib</button>'
+            venue = e.get("journal") or e.get("booktitle") or e.get("school", "")
+            if e["type"] == "phdthesis":
+                venue = "Ph.D. dissertation, " + venue
+            links = '<button type="button" class="bib-btn" aria-expanded="false">Bib</button>'
             if e.get("html"):
                 links += f'<a href="{html.escape(e["html"])}">HTML</a>'
             au = f'<div>{html.escape(authors(e["author"]))}</div>' if e.get("author") else ""
@@ -187,24 +190,24 @@ def publications_html(entries: list) -> str:
     return "\n".join(out)
 
 
-def press_html(entries: list) -> str:
-    """Press items under one heading, file order. Same layout as a publication, no BibTeX."""
-    if not entries:
-        return ""
-    out = ['<h2 class="year">press</h2>']
-    for e in entries:
-        cover = ""
-        if e.get("preview"):
-            cover = f'<img class="cover" src="/assets/img/publication_preview/{e["preview"]}" alt="{html.escape(e.get("journal", ""))} cover" loading="lazy">'
-        abbr = f'<span class="abbr">{html.escape(e["abbr"])}</span>' if e.get("abbr") else ""
-        venue = ", ".join(x for x in (e.get("journal", ""), e.get("publisher", "")) if x)
-        when = ", ".join(x for x in (e.get("issue", ""), f'p. {e["pages"]}' if e.get("pages") else "") if x)
-        links = f'<a href="{html.escape(e["html"])}">PDF</a>' if e.get("html") else ""
-        out.append(
-            f'<div class="pub"><div>{abbr}{cover}</div><div>'
-            f'<div class="title">{html.escape(e.get("title", ""))}</div>'
-            f'<div><span class="venue">{html.escape(venue)}</span>, {html.escape(when)}</div>'
-            + (f'<div class="links">{links}</div>' if links else "") + '</div></div>')
+def talks_html(text: str) -> str:
+    """Talks under year headings, newest first. Input lines: YYYY-MM | kind | title | event | place."""
+    rows = []
+    for line in text.splitlines():
+        if line.strip() and not line.lstrip().startswith("#"):
+            rows.append([c.strip() for c in line.split("|")] + [""] * 5)
+    rows.sort(key=lambda r: r[0], reverse=True)        # stable: file order within a month
+    out = []
+    for y in sorted({r[0][:4] for r in rows}, reverse=True):
+        out.append(f'<h2 class="year">{y}</h2>')
+        for when, kind, title, event, place in (r[:5] for r in rows if r[0][:4] == y):
+            month = datetime.date(int(when[:4]), int(when[5:7]), 1).strftime("%b %Y")
+            tag = '<span class="tag">invited</span>' if kind.startswith("invited") else ""
+            where = ", ".join(x for x in (f'<span class="venue">{html.escape(event)}</span>', html.escape(place)) if x)
+            out.append(
+                f'<div class="talk"><div class="when">{month}</div><div>'
+                f'<div class="title">{html.escape(title)}</div><div>{where}</div>'
+                f'<div class="kind">{tag}{html.escape(kind.replace("invited ", ""))}</div></div></div>')
     return "\n".join(out)
 
 
@@ -215,14 +218,42 @@ JS_PRESS = ("<script>document.querySelectorAll('.play').forEach(function(b){b.on
             "f=document.createElement('iframe');w.className='player';f.src=b.dataset.embed;f.title='Video';"
             "f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;w.appendChild(f);b.replaceWith(w)}});</script>")
 JS_PUBS = ("<script>(function(){var f=document.querySelector('.filter');document.querySelectorAll('.bib-btn').forEach(function(b){"
-           "b.onclick=function(){var p=b.closest('.pub').querySelector('pre');p.hidden=!p.hidden}});"
+           "b.onclick=function(){var p=b.closest('.pub').querySelector('pre');p.hidden=!p.hidden;b.setAttribute('aria-expanded',!p.hidden)}});"
            "f.oninput=function(){var q=f.value.toLowerCase();document.querySelectorAll('.year').forEach(function(h){var n=h.nextElementSibling,any=false;"
-           "while(n&&n.classList.contains('pub')){var s=n.textContent.toLowerCase().indexOf(q)>-1;n.hidden=!s;any=any||s;n=n.nextElementSibling}"
+           "while(n&&!n.classList.contains('year')){var s=n.textContent.toLowerCase().indexOf(q)>-1;n.hidden=!s;any=any||s;n=n.nextElementSibling}"
            "h.hidden=!any})}})();</script>")
+
+
+def person_json(site: dict) -> str:
+    """schema.org Person record for the home page, read by search engines."""
+    data = {
+        "@context": "https://schema.org", "@type": "Person", "name": site["name"], "url": site["url"] + "/",
+        "image": site["url"] + "/assets/img/prof_pic.jpg", "jobTitle": "Computational Biogeochemist",
+        "description": site["description"],
+        "alumniOf": [{"@type": "CollegeOrUniversity", "name": "Duquesne University"},
+                     {"@type": "CollegeOrUniversity", "name": "University of Pittsburgh"}],
+        "knowsAbout": [k.strip() for k in site["keywords"].split(",")],
+        "sameAs": [site[k] for k in ("github", "linkedin", "orcid", "scholar")],
+    }
+    return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + "</script>\n"
+
+
+def tc_band(site: dict, heading: str, text: str) -> str:
+    """Forest band with the Terra Cognita lockup, a short text and a link to the consulting site."""
+    return (f'<div class="tc-band">\n'
+            f'<img src="/assets/img/terra_cognita_lockup.svg" alt="Terra Cognita, Earth, Known" width="180" height="96">\n'
+            f'<div class="copy"><h2>{heading}</h2><p>{text}</p></div>\n'
+            f'<a class="btn" href="{site["consulting_url"]}">See services</a>\n</div>')
 
 
 def frame(site: dict, title: str, body: str, path: str, today: str, script: str = "", brand: bool = True) -> str:
     """Full HTML document: head, top bar, main, footer."""
+    home, missing = title == "about", path == "/404.html"
+    extra = person_json(site) if home else ""
+    if missing:
+        extra += '<meta name="robots" content="noindex">\n'
+    else:
+        extra += f'<link rel="canonical" href="{site["url"]}{path}">\n<meta property="og:url" content="{site["url"]}{path}">\n'
     full = site["name"] + " | data analysis and scientific software" if title == "about" else f"{site['name']} | {title}"
     desc = PAGE_DESC.get(title, site["description"])
     nav = "".join(
@@ -239,24 +270,32 @@ def frame(site: dict, title: str, body: str, path: str, today: str, script: str 
 <meta name="description" content="{html.escape(desc)}">
 <meta name="keywords" content="{html.escape(site['keywords'])}">
 <meta name="author" content="{html.escape(site['name'])}">
-<link rel="canonical" href="{site['url']}{path}">
 <meta property="og:title" content="{html.escape(full)}">
 <meta property="og:description" content="{html.escape(desc)}">
-<meta property="og:type" content="website">
-<meta name="twitter:card" content="summary">
-<meta property="og:url" content="{site['url']}{path}">
+<meta property="og:type" content="{'profile' if home else 'website'}">
+<meta property="og:site_name" content="{html.escape(site['name'])}">
+<meta property="og:locale" content="en_US">
 <meta property="og:image" content="{site['url']}/assets/img/prof_pic.jpg">
-<link rel="icon" href="/assets/img/favicon.ico">
+<meta property="og:image:width" content="895">
+<meta property="og:image:height" content="900">
+<meta property="og:image:alt" content="Portrait of {html.escape(site['name'])}">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#24503d">
+{extra}<link rel="icon" href="/assets/img/favicon.ico">
 <link rel="stylesheet" href="/assets/css/site.css">
 </head>
 <body>
-<header class="bar"><div class="wrap">{brand_html}
-<button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
-<ul class="nav">{nav}</ul></div></header>
-<main><div class="wrap">
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><nav class="wrap" aria-label="Main">{brand_html}
+<button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
+<ul class="nav" id="nav">{nav}</ul></nav></header>
+<main id="main"><div class="wrap">
 {body}
 </div></main>
-<footer><div class="wrap">&copy; Copyright {today[:4]} {site['name']}. Last updated: {long_date(today)}.</div></footer>
+<footer><div class="wrap">
+<p class="foot-links"><a href="{email_link(site['email'])}">Email</a><a href="{site['linkedin']}">LinkedIn</a><a href="{site['consulting_url']}">Consulting through Terra Cognita LLC</a></p>
+<p>&copy; Copyright {today[:4]} {site['name']}. Last updated: {long_date(today)}.</p>
+</div></footer>
 {JS_MENU}{script}{counter_tag(site)}
 </body>
 </html>
@@ -369,7 +408,7 @@ def news_table(today: str) -> str:
     def label(i):
         return html.escape(i[4]) if i[4] else datetime.date.fromisoformat(i[0]).strftime('%b %d, %Y')
     def rows(items):
-        return "".join(f"<tr><th>{label(i)}</th><td>{i[2]}</td></tr>\n" for i in items)
+        return "".join(f"<tr><th scope=\"row\">{label(i)}</th><td>{i[2]}</td></tr>\n" for i in items)
     items = news_items()
     upcoming = sorted(i for i in items if i[3] or i[0] > today)
     recent = [i for i in items if not (i[3] or i[0] > today)]
@@ -398,11 +437,7 @@ def build(today: str) -> list:
 <div class="prose">
 {markdown(body)}
 </div>
-<div class="tc-band">
-<img src="/assets/img/terra_cognita_lockup.svg" alt="Terra Cognita, Earth, Known" width="180" height="96">
-<div class="copy"><h2>Consulting and freelance work</h2><p>Terra Cognita LLC opens to new clients in early 2027 and will take on data analysis, statistics, publication figures, dashboards, and custom lab software. Clients can be research groups, schools, health studies, and environmental firms, inside and outside mining.</p></div>
-<a class="btn" href="{site['consulting_url']}">See services</a>
-</div>
+{tc_band(site, "Consulting and freelance work", "Terra Cognita LLC opens to new clients in early 2027 and will take on data analysis, statistics, publication figures, dashboards, and custom lab software. Clients can be research groups, schools, health studies, and environmental firms, inside and outside mining.")}
 <h2>news</h2>
 {news_table(today)}
 <div class="social">{social}<p>{site['contact_note']}</p></div>"""
@@ -414,15 +449,18 @@ def build(today: str) -> list:
     pub = (f'<h1>publications</h1>\n<div class="prose">{markdown(body)}</div>\n'
            f'<input class="filter" type="search" placeholder="Type to filter" aria-label="Filter publications">\n'
            f'{publications_html(entries)}')
-    press_file = CONTENT / "press.bib"
-    if press_file.exists():
-        pub += "\n" + press_html(parse_bib(press_file.read_text(encoding="utf-8")))
     write("publications/index.html", frame(site, "publications", pub, "/publications/", today, JS_PUBS)); pages.append("/publications/")
+
+    # Talks
+    talks = (f'<h1>talks</h1>\n<p>Conference talks, invited talks, and posters are listed with the newest first.</p>\n'
+             f'<input class="filter" type="search" placeholder="Type to filter" aria-label="Filter talks">\n'
+             f'{talks_html((CONTENT / "talks.txt").read_text(encoding="utf-8"))}')
+    write("talks/index.html", frame(site, "talks", talks, "/talks/", today, JS_PUBS)); pages.append("/talks/")
 
     # Tools
     tools = [(read_page(f)[0], f.stem) for f in sorted((CONTENT / "tools").glob("*.md"))]
     gh = icons["github"]
-    parts = [f'<h1>tools</h1>\n<p>Lab tools and calculators, free to use. Terra Cognita LLC builds tools of this kind for clients. See <a href="{site["consulting_url"]}">Terra Cognita</a>.</p>']
+    parts = ['<h1>tools</h1>\n<p>Lab tools and calculators, free to use.</p>']
     for cat in ("software", "utilities"):
         cards = []
         for t, _ in sorted([x for x in tools if x[0]["category"] == cat], key=lambda x: int(x[0].get("order", 99))):
@@ -431,7 +469,9 @@ def build(today: str) -> list:
             cards.append(f'<a class="card" href="{t["page"]}"><img src="{t["thumb"]}" alt="{html.escape(t["title"])} screenshot" loading="lazy">'
                          f'<div class="body"><h3 class="name">{html.escape(t["title"])}</h3><p class="desc">{html.escape(t["description"])}</p>{ghl}</div></a>')
         parts.append(f'<h2 class="category" id="{cat}">{cat}</h2>\n<div class="cards">{"".join(cards)}</div>')
+    parts.append(tc_band(site, "Custom lab software", "Terra Cognita LLC builds tools of this kind for clients, including calculators, data parsers, dashboards, and figure code. New client projects open in early 2027."))
     write("tools/index.html", frame(site, "tools", "\n".join(parts), "/tools/", today)); pages.append("/tools/")
+    pages += [t["page"] for t, _ in tools if t["page"].startswith("/")]      # tool pages go in the sitemap
     for t, slug in tools:                       # old card links from the previous site
         write(f"projects/{slug}/index.html", redirect(t["page"]))
 

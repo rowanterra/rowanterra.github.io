@@ -6,7 +6,7 @@ Personal website of Rowan R. Terra. Plain HTML pages written by one Python scrip
 
 | Path | Contents |
 |---|---|
-| `content/` | Page text. `site.txt` (name, links, contact note), `about.md`, `people.md`, `publications.md`, `papers.bib`, `news/*.md`, `tools/*.md`. |
+| `content/` | Page text. `site.txt` (name, links, contact note), `about.md`, `people.md`, `publications.md`, `papers.bib`, `talks.txt`, `press/*.md`, `news/*.md`, `tools/*.md`. |
 | `public/` | The built site. GitHub Pages serves a copy of this folder. |
 | `public/assets/` | Stylesheet, images, CV PDF and page images, and the tool pages. Kept by hand; the build does not change them. |
 | `tools/build_site.py` | Writes every page in `public/` from `content/`. |
@@ -32,6 +32,9 @@ Common changes:
 
 - **News item:** add `content/news/announcement_N.md` with `date: YYYY-MM-DD` in the front matter. `hidden: yes` keeps an item in the record without showing it. `upcoming: yes` lists an item under upcoming, and `when:` sets its date label (for example `when: 2027`).
 - **Publication:** add a BibTeX entry to `content/papers.bib`. Site fields: `abbr` (venue tag), `preview` (cover image file in `public/assets/img/publication_preview/`), `html` (link).
+- **Dissertation or thesis:** a `@PhdThesis` entry in `content/papers.bib` with `school` in place of `journal`.
+- **Talk or poster:** add a line to `content/talks.txt` in the form `YYYY-MM | kind | title | event | place`. The kinds are `talk`, `invited talk`, `poster`, `invited poster`, and `defense`.
+- **Press post:** add `content/press/YYYY-MM-DD-name.md` with `date`, `title`, and `outlet` in the front matter.
 - **Tool card:** add `content/tools/<name>.md` with `title`, `description`, `category` (`software` or `utilities`), `order`, `page`, `thumb`, and optional `github`. The tool page goes in `public/assets/html/`, the square thumbnail (about 770 px) in `public/assets/img/`.
 - **CV:** replace the PDF in `public/assets/pdf/` (name `terra_cv_YYYY-MM-DD_web.pdf`) and the page images in `public/assets/img/cv/` (`terra_cv_YYYY-MM-DD_pN.png`, 1275 x 1650 px). The build links the newest PDF and every page image.
 

@@ -1,0 +1,23 @@
+# Talks and posters, one per line, newest first within a year is not required (the build sorts by date).
+# Fields: YYYY-MM | kind | title | event | place
+# kind: talk, invited talk, poster, invited poster, defense. A kind that starts with "invited" gets the invited tag.
+# Text after a comma in the kind field is shown beside it (for example an award). The place field can be empty.
+2026-10 | defense | A Microbiological Basis for Critical Mineral and Material Acquisition from Abandoned Coal Mines in Pennsylvania | Ph.D. dissertation defense, Department of Biological Sciences, Duquesne University | Pittsburgh, PA
+2026-10 | invited talk | The Mineral within the Protein: Predicting Structural and Functional Properties of Proteins from Mineralogical Scaffolds | Geological Society of America Connects 2026 | Denver, CO
+2026-10 | talk | Governed by Genomes and Bound by Eh-pH: Guiding Microbial Communities for Recovery of Critical Minerals | Geological Society of America Connects 2026 | Denver, CO
+2026-06 | talk | Computational Approaches Assist Prioritizing Remediation Efforts and Recovering Critical Minerals from Mining-Impacted Systems | American Society of Reclamation Sciences 2026 National Meeting | Laramie, WY
+2026-06 | talk | Leveraging Native Microbial Communities for Reclamation, Remediation, and Critical Mineral Recovery | American Society of Reclamation Sciences 2026 National Meeting | Laramie, WY
+2026-03 | invited talk | Biology and Chemistry Ph.D. Student Perspectives on Graduate Teaching Assistant Experiences in Pennsylvania Identify Pedagogical Gaps | Center for Teaching Excellence, Duquesne University | Online
+2026-02 | invited talk | Successes and Challenges in Machine Learning for Critical Mineral Recovery in the Appalachian Coal Basin | Department of Energy Multi-National Laboratory HERMES AI Initiative |
+2025-11 | talk | Recursive Modeling Connects Geochemistry and Genomics in Critical Minerals Characterization | Allegheny Branch of the American Society for Microbiology Conference | California, PA
+2025-10 | invited poster | Computational Biogeochemistry Assists in Critical Mineral Recovery from Abandoned Coal Mine Drainage and Associated Precipitants | WILDS Symposium, Carnegie Museum of Natural History |
+2025-10 | invited talk | Microbiological Mining of Critical Minerals is Altered by Community Modifying Metal Enrichments | Geological Society of America Connects 2025 | San Antonio, TX
+2025-10 | talk | Recursive Modeling Connects Geochemistry and Genomics in Critical Minerals Characterization | Geological Society of America Connects 2025 | San Antonio, TX
+2025-08 | talk | Computational Prospecting for Rare Earth Element Feedstocks in Pennsylvania | American Chemical Society Fall 2025 | Washington, DC
+2025-06 | invited talk | Leveraging Computational Methods in Biogeochemistry: Consolidating Sampling Efforts in the Search for REE Feedstocks | Appalachian Region Technology Transfer, Critical and Rare Earth Minerals | Online
+2024-11 | poster | Targeted Biomining and Machine Learning Approaches in Critical Minerals Revealed by a Biogeochemical Survey | Rustbelt Microbiome Conference | Pittsburgh, PA
+2024-09 | poster | Targeted Biomining and Machine Learning Approaches in Critical Minerals Revealed by a Biogeochemical Survey | Geological Society of America Connects 2024 | Anaheim, CA
+2024-09 | talk | Spatiotemporal Stratification of Critical Materials and Minerals at an Acidic AMD Passive Remediation System | Allegheny Branch of the American Society for Microbiology Conference | Greensburg, PA
+2024-03 | talk, Outstanding Graduate Research Award | Spatiotemporal Stratification of Critical Materials and Minerals at an Acidic AMD Passive Remediation System | Duquesne University Graduate Research Symposium | Pittsburgh, PA
+2023-10 | poster | Using Mixed Microbial Communities to Solubilize Critical Materials from Abandoned Mine Drainage Remediation System | Geological Society of America Connects 2023 | Pittsburgh, PA
+2023-03 | poster | Profiling Bacterial Communities for Future Manipulation of Abandoned Mine Drainage Contaminants | Duquesne University Graduate Research Symposium | Pittsburgh, PA

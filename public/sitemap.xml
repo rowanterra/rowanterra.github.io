@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://rowanterra.com/</loc><lastmod>2026-12-06</lastmod></url>
-<url><loc>https://rowanterra.com/publications/</loc><lastmod>2026-12-06</lastmod></url>
-<url><loc>https://rowanterra.com/tools/</loc><lastmod>2026-12-06</lastmod></url>
-<url><loc>https://rowanterra.com/people/</loc><lastmod>2026-12-06</lastmod></url>
-<url><loc>https://rowanterra.com/press/</loc><lastmod>2026-12-06</lastmod></url>
-<url><loc>https://rowanterra.com/news/</loc><lastmod>2026-12-06</lastmod></url>
+<url><loc>https://rowanterra.com/</loc><lastmod>2026-12-10</lastmod></url>
+<url><loc>https://rowanterra.com/publications/</loc><lastmod>2026-12-10</lastmod></url>
+<url><loc>https://rowanterra.com/talks/</loc><lastmod>2026-12-10</lastmod></url>
+<url><loc>https://rowanterra.com/tools/</loc><lastmod>2026-12-10</lastmod></url>
+<url><loc>https://rowanterra.com/assets/html/corrplotpy.html</loc><lastmod>2026-12-10</lastmod></url>
+<url><loc>https://rowanterra.com/assets/html/lab-results-parser.html</loc><lastmod>2026-12-10</lastmod></url>
+<url><loc>https://rowanterra.com/assets/html/solutions-calculator.html</loc><lastmod>2026-12-10</lastmod></url>
+<url><loc>https://rowanterra.com/people/</loc><lastmod>2026-12-10</lastmod></url>
+<url><loc>https://rowanterra.com/press/</loc><lastmod>2026-12-10</lastmod></url>
+<url><loc>https://rowanterra.com/news/</loc><lastmod>2026-12-10</lastmod></url>
 </urlset>
